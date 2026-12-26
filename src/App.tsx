@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { GamesHub } from './components/GamesHub';
 import { InstallPrompt } from './components/InstallPrompt';
+import { LanguagesHub } from './components/LanguagesHub';
+import {
+  LanguageTrainer,
+  type TrainerTab,
+} from './components/languages/LanguageTrainer';
 import { OfflineNotice } from './components/OfflineNotice';
 import { RecordsHub } from './components/RecordsHub';
 import { TopBar } from './components/TopBar';
@@ -13,21 +18,46 @@ import {
 } from './game/storage';
 import type { ThemeMode } from './game/types';
 import { GAMES, findGameById } from './games/registry';
+import { LANGUAGES, findLanguageById } from './languages/registry';
+import { stopSpeech } from './languages/speech';
 
 type RouteState =
   | { kind: 'hub' }
   | { kind: 'game'; gameId: string }
-  | { kind: 'records'; gameId?: string };
+  | { kind: 'languages' }
+  | { kind: 'language'; languageId: string; tab?: TrainerTab }
+  | { kind: 'records'; tabId?: string };
 
 function parseHashRoute(): RouteState {
   if (typeof window === 'undefined') return { kind: 'hub' };
   const raw = window.location.hash.replace(/^#\/?/, '').trim();
   if (!raw) return { kind: 'hub' };
 
-  const [segment, sub] = raw.split('/').map((s) => s.toLowerCase());
+  const [segment, sub, third] = raw.split('/').map((s) => s.toLowerCase());
+
   if (segment === 'records') {
-    const valid = sub && findGameById(sub) ? sub : undefined;
-    return { kind: 'records', gameId: valid };
+    const validGame = sub && findGameById(sub) ? findGameById(sub)!.id : undefined;
+    const validLang =
+      sub && findLanguageById(sub) ? findLanguageById(sub)!.id : undefined;
+    return { kind: 'records', tabId: validGame ?? validLang };
+  }
+
+  if (segment === 'languages') {
+    if (sub) {
+      const matchedLang = findLanguageById(sub);
+      if (matchedLang) {
+        const validTab: TrainerTab | undefined =
+          third === 'wordlist'
+            ? 'wordlist'
+            : third === 'grammar' && matchedLang.loadGrammar
+              ? 'grammar'
+              : third === 'packs'
+                ? 'packs'
+                : undefined;
+        return { kind: 'language', languageId: matchedLang.id, tab: validTab };
+      }
+    }
+    return { kind: 'languages' };
   }
 
   const matchedGame = findGameById(segment);
@@ -40,8 +70,14 @@ function parseHashRoute(): RouteState {
 
 function routeToHash(route: RouteState): string {
   if (route.kind === 'hub') return '#/';
+  if (route.kind === 'languages') return '#/languages';
+  if (route.kind === 'language') {
+    return route.tab && route.tab !== 'packs'
+      ? `#/languages/${route.languageId}/${route.tab}`
+      : `#/languages/${route.languageId}`;
+  }
   if (route.kind === 'records') {
-    return route.gameId ? `#/records/${route.gameId}` : '#/records';
+    return route.tabId ? `#/records/${route.tabId}` : '#/records';
   }
   return `#/${route.gameId}`;
 }
@@ -52,11 +88,12 @@ export default function App() {
     loadSoundEnabled()
   );
   const [route, setRoute] = useState<RouteState>(() => parseHashRoute());
-  const [isPlayingActiveBoard, setIsPlayingActiveBoard] = useState(false);
+  const [isFocusedSession, setIsFocusedSession] = useState(false);
 
   const navigate = useCallback((next: RouteState) => {
+    stopSpeech();
     setRoute(next);
-    setIsPlayingActiveBoard(false);
+    setIsFocusedSession(false);
     const hash = routeToHash(next);
     if (window.location.hash !== hash) {
       window.location.hash = hash;
@@ -66,8 +103,9 @@ export default function App() {
 
   useEffect(() => {
     const onHashChange = () => {
+      stopSpeech();
       setRoute(parseHashRoute());
-      setIsPlayingActiveBoard(false);
+      setIsFocusedSession(false);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -91,20 +129,36 @@ export default function App() {
     route.kind === 'game' ? findGameById(route.gameId) : undefined;
   const ActiveGameComponent = activeGame?.Component;
 
+  const activeLanguage =
+    route.kind === 'language' ? findLanguageById(route.languageId) : undefined;
+
+  const activeSection =
+    route.kind === 'records'
+      ? 'records'
+      : route.kind === 'languages' || route.kind === 'language'
+        ? 'languages'
+        : 'games';
+
   const showFooter =
-    route.kind !== 'game' || !isPlayingActiveBoard;
+    (route.kind !== 'game' && route.kind !== 'language') || !isFocusedSession;
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--canvas)] text-[var(--ink)] transition-colors duration-200">
       <TopBar
-        activeSection={route.kind === 'records' ? 'records' : 'games'}
+        activeSection={activeSection}
         theme={theme}
         soundEnabled={soundEnabled}
-        onGoHome={() => navigate({ kind: 'hub' })}
+        onGoGames={() => navigate({ kind: 'hub' })}
+        onGoLanguages={() => navigate({ kind: 'languages' })}
         onGoRecords={() =>
           navigate({
             kind: 'records',
-            gameId: route.kind === 'game' ? route.gameId : undefined,
+            tabId:
+              route.kind === 'game'
+                ? route.gameId
+                : route.kind === 'language'
+                  ? route.languageId
+                  : undefined,
           })
         }
         onToggleTheme={() =>
@@ -121,11 +175,46 @@ export default function App() {
           />
         )}
 
+        {route.kind === 'languages' && (
+          <LanguagesHub
+            languages={LANGUAGES}
+            onSelectLanguage={(languageId) =>
+              navigate({ kind: 'language', languageId })
+            }
+          />
+        )}
+
+        {route.kind === 'language' && activeLanguage && (
+          <LanguageTrainer
+            key={activeLanguage.id}
+            language={activeLanguage}
+            initialTab={route.tab}
+            onTabChange={(tab) => {
+              const next: RouteState = {
+                kind: 'language',
+                languageId: activeLanguage.id,
+                tab,
+              };
+              setRoute(next);
+              const hash = routeToHash(next);
+              if (window.location.hash !== hash) {
+                window.history.replaceState(null, '', hash);
+              }
+            }}
+            onExitToHub={() => navigate({ kind: 'languages' })}
+            onActiveStudyChange={setIsFocusedSession}
+          />
+        )}
+
         {route.kind === 'records' && (
           <RecordsHub
             games={GAMES}
-            initialGameId={route.gameId}
+            languages={LANGUAGES}
+            initialTabId={route.tabId}
             onPlayGame={(gameId) => navigate({ kind: 'game', gameId })}
+            onStudyLanguage={(languageId) =>
+              navigate({ kind: 'language', languageId })
+            }
           />
         )}
 
@@ -133,7 +222,7 @@ export default function App() {
           <ActiveGameComponent
             key={activeGame!.id}
             onExitToHub={() => navigate({ kind: 'hub' })}
-            onActivePlayChange={setIsPlayingActiveBoard}
+            onActivePlayChange={setIsFocusedSession}
           />
         )}
       </main>

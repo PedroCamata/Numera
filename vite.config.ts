@@ -22,10 +22,10 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: './',
-          name: 'Numera — Memory & Sudoku',
+          name: 'Numera — Games & Languages',
           short_name: 'Numera',
           description:
-            'A calm, minimalist brain-training collection featuring Number Memory and Sudoku with dark mode and offline play.',
+            'Minimalist brain-training games (Number Memory & Sudoku) and spaced-repetition language flashcards starting with 1,000 Russian words.',
           theme_color: '#f2f4f7',
           background_color: '#0e1116',
           display: 'standalone',
