@@ -25,7 +25,7 @@ type RouteState =
   | { kind: 'hub' }
   | { kind: 'game'; gameId: string }
   | { kind: 'languages' }
-  | { kind: 'language'; languageId: string; tab?: TrainerTab }
+  | { kind: 'language'; languageId: string; tab?: TrainerTab; storyId?: string }
   | { kind: 'records'; tabId?: string };
 
 function parseHashRoute(): RouteState {
@@ -33,7 +33,7 @@ function parseHashRoute(): RouteState {
   const raw = window.location.hash.replace(/^#\/?/, '').trim();
   if (!raw) return { kind: 'hub' };
 
-  const [segment, sub, third] = raw.split('/').map((s) => s.toLowerCase());
+  const [segment, sub, third, fourth] = raw.split('/').map((s) => s.toLowerCase());
 
   if (segment === 'records') {
     const validGame = sub && findGameById(sub) ? findGameById(sub)!.id : undefined;
@@ -51,10 +51,17 @@ function parseHashRoute(): RouteState {
             ? 'wordlist'
             : third === 'grammar' && matchedLang.loadGrammar
               ? 'grammar'
-              : third === 'packs'
-                ? 'packs'
-                : undefined;
-        return { kind: 'language', languageId: matchedLang.id, tab: validTab };
+              : third === 'reading' && matchedLang.loadReading
+                ? 'reading'
+                : third === 'packs'
+                  ? 'packs'
+                  : undefined;
+        return {
+          kind: 'language',
+          languageId: matchedLang.id,
+          tab: validTab,
+          storyId: validTab === 'reading' && fourth ? fourth : undefined,
+        };
       }
     }
     return { kind: 'languages' };
@@ -72,6 +79,11 @@ function routeToHash(route: RouteState): string {
   if (route.kind === 'hub') return '#/';
   if (route.kind === 'languages') return '#/languages';
   if (route.kind === 'language') {
+    if (route.tab === 'reading') {
+      return route.storyId
+        ? `#/languages/${route.languageId}/reading/${route.storyId}`
+        : `#/languages/${route.languageId}/reading`;
+    }
     return route.tab && route.tab !== 'packs'
       ? `#/languages/${route.languageId}/${route.tab}`
       : `#/languages/${route.languageId}`;
@@ -189,11 +201,25 @@ export default function App() {
             key={activeLanguage.id}
             language={activeLanguage}
             initialTab={route.tab}
+            initialStoryId={route.storyId}
             onTabChange={(tab) => {
               const next: RouteState = {
                 kind: 'language',
                 languageId: activeLanguage.id,
                 tab,
+              };
+              setRoute(next);
+              const hash = routeToHash(next);
+              if (window.location.hash !== hash) {
+                window.history.replaceState(null, '', hash);
+              }
+            }}
+            onStoryChange={(storyId) => {
+              const next: RouteState = {
+                kind: 'language',
+                languageId: activeLanguage.id,
+                tab: 'reading',
+                storyId: storyId ?? undefined,
               };
               setRoute(next);
               const hash = routeToHash(next);

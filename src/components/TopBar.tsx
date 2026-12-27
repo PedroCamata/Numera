@@ -36,12 +36,12 @@ export function TopBar({
 
   return (
     <header className="safe-top w-full border-b border-[var(--border-subtle)] bg-[var(--canvas)]/95 backdrop-blur-sm sticky top-0 z-20">
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:gap-8 sm:px-6">
+      <div className="mx-auto flex h-[52px] max-w-5xl items-center justify-between gap-3 px-4 sm:h-16 sm:gap-8 sm:px-6">
         {/* Zone 1: Single-element wordmark */}
         <button
           type="button"
           onClick={onGoGames}
-          className="text-xl font-bold tracking-tight text-[var(--ink)] hover:opacity-80 transition-opacity whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-md cursor-pointer"
+          className="text-lg font-bold tracking-tight text-[var(--ink)] hover:opacity-80 transition-opacity whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-md cursor-pointer sm:text-xl"
         >
           Numera
         </button>
@@ -49,7 +49,7 @@ export function TopBar({
         {/* Zone 2: Minimal text navigation links */}
         <nav
           aria-label="Primary"
-          className="flex items-center gap-4 text-sm font-medium sm:gap-6"
+          className="flex h-full items-center gap-4 text-sm font-medium sm:gap-6"
         >
           {navItems.map((item) => {
             const isActive = activeSection === item.id;
@@ -59,7 +59,7 @@ export function TopBar({
                 type="button"
                 onClick={item.onClick}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-sm ${
+                className={`relative inline-flex h-full items-center whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-sm ${
                   isActive
                     ? 'text-[var(--ink)]'
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
@@ -69,7 +69,7 @@ export function TopBar({
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[21px] h-[2px] bg-[var(--accent)]"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent)]"
                   />
                 )}
               </button>

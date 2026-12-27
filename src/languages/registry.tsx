@@ -23,10 +23,13 @@ export const LANGUAGES: LanguageDefinition[] = [
     wordCount: 1000,
     packSize: 50,
     storageKey: 'numera_lang_ru_srs_v1',
+    readingStorageKey: 'numera_lang_ru_reading_v1',
     loadWords: () =>
       import('./data/russian/words').then((m) => m.RUSSIAN_WORDS),
     loadGrammar: () =>
       import('./data/russian/grammar').then((m) => m.RUSSIAN_GRAMMAR),
+    loadReading: () =>
+      import('./data/russian/reading').then((m) => m.RUSSIAN_READING),
   },
 ];
 

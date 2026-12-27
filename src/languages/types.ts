@@ -85,6 +85,31 @@ export interface GrammarSection {
   tables: GrammarTable[];
 }
 
+export type ReadingLevel = 'A0' | 'A1' | 'A2' | 'B1';
+
+export interface ReadingWordInfo {
+  meaning: string;
+  translit: string;
+  note: string;
+}
+
+export interface ReadingStory {
+  id: string;
+  level: ReadingLevel;
+  title: string;
+  titleEn: string;
+  summary: string;
+  paragraphs: string[];
+  englishParagraphs: string[];
+  /** Optional story-specific overrides keyed by lowercase normalized word */
+  overrides?: Record<string, ReadingWordInfo>;
+}
+
+export interface ReadingCollection {
+  stories: ReadingStory[];
+  lexicon: Record<string, ReadingWordInfo>;
+}
+
 export interface LanguageDefinition {
   id: string;
   route: string;
@@ -97,6 +122,8 @@ export interface LanguageDefinition {
   wordCount: number;
   packSize: number;
   storageKey: string;
+  readingStorageKey?: string;
   loadWords: () => Promise<VocabWord[]>;
   loadGrammar?: () => Promise<GrammarSection[]>;
+  loadReading?: () => Promise<ReadingCollection>;
 }

@@ -3,13 +3,14 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  BookText,
   Layers,
   Search,
   Table2,
   Volume2,
   X,
 } from 'lucide-react';
-import { isSpeechSupported, speakWord } from '../../languages/speech';
+import { isSpeechSupported, speakWord, stopSpeech } from '../../languages/speech';
 import { computeDeckStats, getCardStatus, isCardDue } from '../../languages/srs';
 import {
   loadLanguageProgress,
@@ -19,6 +20,7 @@ import type {
   GrammarSection,
   LanguageDefinition,
   PartOfSpeech,
+  ReadingCollection,
   SrsCardState,
   SrsProgressStore,
   VocabWord,
@@ -26,13 +28,16 @@ import type {
 } from '../../languages/types';
 import { FlashcardSession } from './FlashcardSession';
 import { GrammarReference } from './GrammarReference';
+import { ReadingPractice } from './ReadingPractice';
 
-export type TrainerTab = 'packs' | 'wordlist' | 'grammar';
+export type TrainerTab = 'packs' | 'wordlist' | 'grammar' | 'reading';
 
 interface LanguageTrainerProps {
   language: LanguageDefinition;
   initialTab?: TrainerTab;
+  initialStoryId?: string;
   onTabChange?: (tab: TrainerTab) => void;
+  onStoryChange?: (storyId: string | null) => void;
   onExitToHub: () => void;
   onActiveStudyChange?: (studying: boolean) => void;
 }
@@ -65,13 +70,16 @@ function resolveValidTab(
 ): TrainerTab {
   if (tab === 'wordlist') return 'wordlist';
   if (tab === 'grammar' && language.loadGrammar) return 'grammar';
+  if (tab === 'reading' && language.loadReading) return 'reading';
   return 'packs';
 }
 
 export function LanguageTrainer({
   language,
   initialTab,
+  initialStoryId,
   onTabChange,
+  onStoryChange,
   onExitToHub,
   onActiveStudyChange,
 }: LanguageTrainerProps) {
@@ -82,6 +90,10 @@ export function LanguageTrainer({
   );
   const [grammarError, setGrammarError] = useState<string | null>(null);
   const [grammarLoading, setGrammarLoading] = useState(false);
+  const [readingCollection, setReadingCollection] =
+    useState<ReadingCollection | null>(null);
+  const [readingError, setReadingError] = useState<string | null>(null);
+  const [readingLoading, setReadingLoading] = useState(false);
   const [store, setStore] = useState<SrsProgressStore>(() =>
     loadLanguageProgress(language.storageKey)
   );
@@ -110,6 +122,9 @@ export function LanguageTrainer({
     setGrammarSections(null);
     setGrammarError(null);
     setGrammarLoading(false);
+    setReadingCollection(null);
+    setReadingError(null);
+    setReadingLoading(false);
     setStore(loadLanguageProgress(language.storageKey));
 
     language
@@ -143,14 +158,34 @@ export function LanguageTrainer({
       });
   }, [grammarLoading, grammarSections, language]);
 
+  const loadReadingIfNeeded = useCallback(() => {
+    if (!language.loadReading || readingCollection || readingLoading) return;
+    setReadingLoading(true);
+    setReadingError(null);
+    language
+      .loadReading()
+      .then((loaded) => {
+        setReadingCollection(loaded);
+      })
+      .catch(() => {
+        setReadingError('Could not load reading stories.');
+      })
+      .finally(() => {
+        setReadingLoading(false);
+      });
+  }, [language, readingCollection, readingLoading]);
+
   useEffect(() => {
     if (activeTab === 'grammar') {
       loadGrammarIfNeeded();
+    } else if (activeTab === 'reading') {
+      loadReadingIfNeeded();
     }
-  }, [activeTab, loadGrammarIfNeeded]);
+  }, [activeTab, loadGrammarIfNeeded, loadReadingIfNeeded]);
 
   const selectTab = useCallback(
     (tab: TrainerTab) => {
+      stopSpeech();
       const next = resolveValidTab(language, tab);
       setActiveTab(next);
       onTabChange?.(next);
@@ -344,41 +379,70 @@ export function LanguageTrainer({
 
   const displayedWords = filteredWords.slice(0, visibleLimit);
 
+  const isGrammarMobileCompact =
+    activeTab === 'grammar' || activeTab === 'reading';
+
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <section
+      className={`mx-auto w-full max-w-5xl px-4 sm:px-6 sm:py-12 ${
+        isGrammarMobileCompact ? 'py-4' : 'py-8'
+      }`}
+    >
       <button
         type="button"
         onClick={onExitToHub}
-        className="mb-6 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+        className={`${
+          isGrammarMobileCompact ? 'mb-3 sm:mb-6' : 'mb-6'
+        } inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer`}
       >
         <ArrowLeft className="h-4 w-4" strokeWidth={2} />
         <span>All languages</span>
       </button>
 
       {/* Header */}
-      <div className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <div
+        className={`flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between sm:gap-6 ${
+          isGrammarMobileCompact ? 'mb-4' : 'mb-8'
+        }`}
+      >
         <div className="max-w-xl">
-          <div className="flex items-baseline gap-3">
-            <h1 className="text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
+          <div className="flex items-baseline gap-2.5 sm:gap-3">
+            <h1
+              className={`font-bold tracking-tight text-[var(--ink)] sm:text-4xl ${
+                isGrammarMobileCompact ? 'text-2xl' : 'text-3xl'
+              }`}
+            >
               {language.name}
             </h1>
-            <span className="text-lg font-medium text-[var(--ink-muted)]">
+            <span
+              className={`font-medium text-[var(--ink-muted)] sm:text-lg ${
+                isGrammarMobileCompact ? 'text-base' : 'text-lg'
+              }`}
+            >
               {language.nativeName}
             </span>
           </div>
-          <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--ink-secondary)]">
+          <p
+            className={`mt-2.5 text-[15px] leading-relaxed text-[var(--ink-secondary)] ${
+              isGrammarMobileCompact ? 'hidden sm:block' : 'block'
+            }`}
+          >
             {language.wordCount.toLocaleString()} most common words grouped into{' '}
             {packs.length} packs of {language.packSize}, with spaced repetition
-            {language.loadGrammar
-              ? ', grammar reference tables, and spoken audio.'
-              : ' and spoken audio.'}
+            {language.loadGrammar && language.loadReading
+              ? ', grammar tables, reading practice, and spoken audio.'
+              : language.loadGrammar
+                ? ', grammar reference tables, and spoken audio.'
+                : ' and spoken audio.'}
           </p>
         </div>
 
         <button
           type="button"
           onClick={overallStats.dueCount > 0 ? startDueReview : () => startPack(0)}
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          className={`${
+            isGrammarMobileCompact ? 'hidden sm:inline-flex' : 'inline-flex'
+          } items-center gap-2 self-start rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:self-auto`}
         >
           <span>
             {overallStats.dueCount > 0
@@ -390,8 +454,18 @@ export function LanguageTrainer({
       </div>
 
       {/* Stats Strip + Tabs */}
-      <div className="mb-8 flex flex-col gap-5 border-y border-[var(--border-subtle)] py-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+      <div
+        className={`flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between sm:border-y sm:border-[var(--border-subtle)] sm:py-5 ${
+          isGrammarMobileCompact
+            ? 'mb-3'
+            : 'mb-8 border-y border-[var(--border-subtle)] py-5'
+        }`}
+      >
+        <div
+          className={`${
+            isGrammarMobileCompact ? 'hidden sm:flex' : 'flex'
+          } flex-wrap items-center gap-x-7 gap-y-3`}
+        >
           <div>
             <div className="text-xs text-[var(--ink-muted)]">Due</div>
             <div className="mt-0.5 font-mono text-xl font-semibold text-[var(--accent)] tabular-nums">
@@ -418,7 +492,7 @@ export function LanguageTrainer({
           </div>
         </div>
 
-        <div className="overflow-x-auto pb-1 -mx-1 px-1 sm:pb-0 sm:mx-0 sm:px-0">
+        <div className="no-scrollbar -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <div
             role="tablist"
             aria-label="Study view"
@@ -466,6 +540,22 @@ export function LanguageTrainer({
               >
                 <Table2 className="h-3.5 w-3.5" strokeWidth={2} />
                 <span>Grammar</span>
+              </button>
+            )}
+            {language.loadReading && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'reading'}
+                onClick={() => selectTab('reading')}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeTab === 'reading'
+                    ? 'bg-[var(--surface)] text-[var(--ink)] shadow-sm'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <BookText className="h-3.5 w-3.5" strokeWidth={2} />
+                <span>Reading</span>
               </button>
             )}
           </div>
@@ -720,6 +810,41 @@ export function LanguageTrainer({
               sections={grammarSections}
               speechLang={language.speechLang}
               languageName={language.name}
+            />
+          )}
+        </>
+      )}
+
+      {/* Graded Reading Practice */}
+      {activeTab === 'reading' && language.loadReading && (
+        <>
+          {readingError ? (
+            <div className="panel-elevation rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] px-6 py-12 text-center">
+              <p className="text-sm text-[var(--ink-secondary)]">
+                {readingError}
+              </p>
+              <button
+                type="button"
+                onClick={loadReadingIfNeeded}
+                className="mt-4 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          ) : !readingCollection ? (
+            <div className="py-16 text-center text-sm text-[var(--ink-muted)]">
+              Loading {language.name} reading stories…
+            </div>
+          ) : (
+            <ReadingPractice
+              collection={readingCollection}
+              speechLang={language.speechLang}
+              languageName={language.name}
+              storageKey={
+                language.readingStorageKey ?? `${language.storageKey}_reading`
+              }
+              initialStoryId={initialStoryId}
+              onStoryChange={onStoryChange}
             />
           )}
         </>
