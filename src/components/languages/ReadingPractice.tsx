@@ -44,7 +44,11 @@ interface SelectedWordState {
 type LevelFilter = 'all' | ReadingLevel;
 
 const LEVELS: LevelFilter[] = ['all', 'A0', 'A1', 'A2', 'B1'];
-const WORD_REGEX = /[а-яА-ЯёЁ]+(?:-[а-яА-ЯёЁ]+)*/g;
+const WORD_REGEX = /[\p{L}]+(?:[-'’][\p{L}]+)*/gu;
+
+function normalizeLookupKey(surface: string): string {
+  return surface.toLowerCase().replace(/’/g, "'");
+}
 
 interface Segment {
   type: 'word' | 'text';
@@ -237,7 +241,7 @@ export function ReadingPractice({
   const handleWordClick = useCallback(
     (surface: string, tokenId: string) => {
       if (!activeStory) return;
-      const key = surface.toLowerCase();
+      const key = normalizeLookupKey(surface);
       const info =
         activeStory.overrides?.[key] ?? collection.lexicon[key] ?? null;
 
@@ -711,7 +715,7 @@ export function ReadingPractice({
                   Word inspector
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-muted)]">
-                  Click any Russian word in the story to see its meaning,
+                  Click any {languageName} word in the story to see its meaning,
                   pronunciation, audio, and grammar note.
                 </p>
               </div>

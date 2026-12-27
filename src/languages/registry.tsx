@@ -31,6 +31,48 @@ export const LANGUAGES: LanguageDefinition[] = [
     loadReading: () =>
       import('./data/russian/reading').then((m) => m.RUSSIAN_READING),
   },
+  {
+    id: 'italian',
+    route: 'italian',
+    name: 'Italian',
+    nativeName: 'Italiano',
+    shortCode: 'IT',
+    scriptGlyph: 'À',
+    speechLang: 'it-IT',
+    description:
+      'Build everyday fluency with the 1,000 most used Italian words, stress pronunciation guides, grammar tables, A0–B1 reading stories, and spoken audio.',
+    wordCount: 1000,
+    packSize: 50,
+    storageKey: 'numera_lang_it_srs_v1',
+    readingStorageKey: 'numera_lang_it_reading_v1',
+    loadWords: () =>
+      import('./data/italian/words').then((m) => m.ITALIAN_WORDS),
+    loadGrammar: () =>
+      import('./data/italian/grammar').then((m) => m.ITALIAN_GRAMMAR),
+    loadReading: () =>
+      import('./data/italian/reading').then((m) => m.ITALIAN_READING),
+  },
+  {
+    id: 'portuguese',
+    route: 'portuguese',
+    name: 'Portuguese (Brazil)',
+    nativeName: 'Português',
+    shortCode: 'PT',
+    scriptGlyph: 'Ã',
+    speechLang: 'pt-BR',
+    description:
+      'Build everyday fluency with the 1,000 most used Brazilian Portuguese words, stress pronunciation guides, grammar tables, A0–B1 reading stories, and spoken audio.',
+    wordCount: 1000,
+    packSize: 50,
+    storageKey: 'numera_lang_pt_br_srs_v1',
+    readingStorageKey: 'numera_lang_pt_br_reading_v1',
+    loadWords: () =>
+      import('./data/portuguese/words').then((m) => m.PORTUGUESE_WORDS),
+    loadGrammar: () =>
+      import('./data/portuguese/grammar').then((m) => m.PORTUGUESE_GRAMMAR),
+    loadReading: () =>
+      import('./data/portuguese/reading').then((m) => m.PORTUGUESE_READING),
+  },
 ];
 
 export function findLanguageById(id: string): LanguageDefinition | undefined {
