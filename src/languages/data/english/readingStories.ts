@@ -1,0 +1,208 @@
+import type { ReadingStory } from '../../types';
+
+export const ENGLISH_STORIES: ReadingStory[] = [
+  {
+    id: 'en-a0-sam',
+    level: 'A0',
+    title: 'Hi, I am Sam!',
+    titleEn: 'Simple summary: Meet Sam',
+    summary: 'Sam introduces himself, his job, and his small family.',
+    paragraphs: [
+      'Hi! I am Sam. I am twenty-five years old and I live in Portland.',
+      'I work in a small office downtown. My job is easy and I like my team.',
+      'I have one sister. Her name is Maya and she studies art. We live near our parents.',
+      'On the weekend, we drink coffee together and talk about our week.',
+    ],
+    englishParagraphs: [
+      'Sam is 25 and lives in Portland. He works at a small downtown office and likes his coworkers.',
+      'He has a sister named Maya who studies art. They live close to their mom and dad and meet on weekends for coffee.',
+    ],
+  },
+  {
+    id: 'en-a0-home',
+    level: 'A0',
+    title: 'My small apartment',
+    titleEn: 'Simple summary: A home tour',
+    summary: 'A short tour of a bright, cozy home with a sunny balcony.',
+    paragraphs: [
+      'My apartment is not big, but it is very bright and clean.',
+      'In the living room, there is a blue couch, a small table, and a lamp near the window.',
+      'The kitchen is next to the room. It has a new fridge, a stove, and two chairs.',
+      'My favorite spot is the balcony. In the morning, I drink tea there and look at the green trees.',
+    ],
+    englishParagraphs: [
+      'The home is small, bright, and clean, with a blue couch, table, and lamp in the living room.',
+      'The kitchen has a fridge, stove, and two chairs. The best place is the balcony for morning tea among the trees.',
+    ],
+  },
+  {
+    id: 'en-a0-coffee',
+    level: 'A0',
+    title: 'At the coffee shop',
+    titleEn: 'Simple summary: Ordering coffee',
+    summary: 'Ordering a warm drink and fresh bread at a local cafe.',
+    paragraphs: [
+      'Good morning! I would like one hot coffee and a small cake, please.',
+      'The worker smiles and asks: do you want milk or sugar in your coffee?',
+      'I answer: just milk, thank you. How much is everything?',
+      'It is six dollars. I pay by card, take my cup, and say: thanks a lot, have a nice day!',
+    ],
+    englishParagraphs: [
+      'A customer politely orders a hot coffee with milk and a small cake in the morning.',
+      'The total is six dollars. They pay by card, pick up the drink, and wish the worker a nice day.',
+    ],
+  },
+  {
+    id: 'en-a1-morning',
+    level: 'A1',
+    title: 'My weekday morning',
+    titleEn: 'Simple summary: Daily routine',
+    summary: 'Following Nora from her alarm clock through lunch and bedtime.',
+    paragraphs: [
+      'Every morning, I wake up at seven. First I wash my face and make a warm cup of tea.',
+      'Next I leave home at eight. I take the subway to work because it is faster than driving.',
+      'At noon, I eat lunch with my friend Leo at a quiet cafe near our office.',
+      'At night, I get home tired, cook a simple dinner, and read a book before I sleep.',
+    ],
+    englishParagraphs: [
+      'Nora wakes up at 7, drinks tea, and rides the subway at 8 because it beats traffic.',
+      'She eats lunch with her friend Leo, goes home tired, cooks a quick meal, and reads before bed.',
+    ],
+  },
+  {
+    id: 'en-a1-grocery',
+    level: 'A1',
+    title: 'At the grocery store',
+    titleEn: 'Simple summary: Buying fresh food',
+    summary: 'Picking out fruit, bread, and dinner supplies on Sunday.',
+    paragraphs: [
+      'On Sunday morning, I usually walk to the market with my mother.',
+      'The store is full of fresh colors and nice smells. Today we buy apples, tomatoes, bread, and sweet oranges.',
+      'A friendly worker tells us the lemons are on sale and offers a free slice of cheese to try.',
+      'Before going home, we grab two cold bottles of juice and carry our heavy bags together.',
+    ],
+    englishParagraphs: [
+      'On Sundays, the narrator walks with Mom to buy fruit, bread, and vegetables at the market.',
+      'A worker points out a sale on lemons and gives them a cheese sample. They also buy juice and carry the bags home.',
+    ],
+  },
+  {
+    id: 'en-a1-bus',
+    level: 'A1',
+    title: 'Taking the bus',
+    titleEn: 'Simple summary: A rainy commute',
+    summary: 'A busy morning ride with rain, traffic, and a kind moment.',
+    paragraphs: [
+      'It rained early today and the bus stop was very crowded.',
+      'I waited almost ten minutes checking my phone and holding my black umbrella.',
+      'When the bus arrived, I got on quickly and sat near the window. Traffic was really slow downtown.',
+      'Later, an older man walked in with three bags, so I gave him my seat. He thanked me with a warm smile.',
+    ],
+    englishParagraphs: [
+      'On a rainy morning, the narrator waits ten minutes for a slow, crowded bus.',
+      'When an older man boards carrying three bags, the narrator kindly offers him a seat.',
+    ],
+  },
+  {
+    id: 'en-a2-lake',
+    level: 'A2',
+    title: 'A Saturday by the lake',
+    titleEn: 'Simple summary: Weekend trip',
+    summary: 'Friends drive out of town to swim, eat lunch, and watch the sunset.',
+    paragraphs: [
+      'Last Saturday, my friends and I drove to a quiet lake outside the city. We left early to avoid traffic.',
+      'When we arrived, the sun was already warm and the water looked calm. We put our towels on the grass and swam for an hour.',
+      'At lunchtime, we ate fresh fish with rice and cold salad at a wooden table near the shore.',
+      'In the late afternoon, we watched the bright sky turn orange and drove home tired, yet very happy.',
+    ],
+    englishParagraphs: [
+      'Friends leave early Saturday to reach a calm lake without traffic, swim, and share fish with rice and salad.',
+      'After watching the sunset over the water, they return home tired but glad they went.',
+    ],
+  },
+  {
+    id: 'en-a2-clinic',
+    level: 'A2',
+    title: 'At the clinic',
+    titleEn: 'Simple summary: Doctor visit',
+    summary: 'Ben visits the local clinic for a sore throat and simple care advice.',
+    paragraphs: [
+      'Ben woke up with a sore throat and decided to call the neighborhood clinic for a visit.',
+      'The worker asked for his name and said the doctor would see him in twenty minutes.',
+      'Inside the room, the doctor checked his chest, looked at his throat, and asked if he had a fever.',
+      'She explained it was just a light cold, suggested a simple medicine, and advised him to drink plenty of water and rest.',
+    ],
+    englishParagraphs: [
+      'Ben gets a sore throat, visits the clinic, and waits twenty minutes to see the doctor.',
+      'It turns out to be a mild cold, so she gives him medicine advice and tells him to drink water and rest.',
+    ],
+  },
+  {
+    id: 'en-a2-apartment',
+    level: 'A2',
+    title: 'Choosing a new room',
+    titleEn: 'Simple summary: Comparing homes',
+    summary: 'Weighing noise, light, and distance before picking an apartment.',
+    paragraphs: [
+      'Clara is looking for a larger apartment because she now works from home three days a week.',
+      'The first place she visited was modern and had a pretty kitchen, but it sat on a very noisy street.',
+      'The second room was older, yet it stayed quiet, received soft morning light, and stood close to the subway.',
+      'She still needs to ask about the monthly rent, but she already knows which option she prefers.',
+    ],
+    englishParagraphs: [
+      'Because Clara works from home more often, she compares two apartments.',
+      'One is modern but loud; the other is older, quieter, brighter, and near the subway — her clear favorite.',
+    ],
+  },
+  {
+    id: 'en-b1-dinner',
+    level: 'B1',
+    title: 'Sunday dinner at Grandma’s',
+    titleEn: 'Simple summary: Family tradition',
+    summary: 'A noisy, joyful family meal that helps everyone slow down.',
+    paragraphs: [
+      'At my grandmother’s house, Sunday dinner is a habit that nobody wants to miss.',
+      'Even in the afternoon, the kitchen is busy: my uncle cooks garlic rice while my aunt slices fresh vegetables for a big salad.',
+      'The children run around the yard while the adults sit at the long table telling old stories and laughing at the same jokes.',
+      'Although the week felt rushed and everyone stayed busy, sharing that meal helps us slow down and appreciate our family.',
+    ],
+    englishParagraphs: [
+      'Every Sunday, the whole family gathers at Grandma’s house to cook together, play in the yard, and share old stories.',
+      'Even after a busy week, the dinner gives everyone a peaceful chance to slow down and feel grateful.',
+    ],
+  },
+  {
+    id: 'en-b1-friend',
+    level: 'B1',
+    title: 'Running into an old friend',
+    titleEn: 'Simple summary: Unexpected reunion',
+    summary: 'Hearing a familiar voice at a bookstore sparks a coffee catch-up.',
+    paragraphs: [
+      'While I was waiting for the rain to stop inside a small bookstore, I heard someone call my name near the travel shelf.',
+      'When I turned around, I could not believe it: it was Daniel, a classmate I had not seen in ten years.',
+      'We decided to grab coffee right away and talk about our lives. He explained that he now lives near the coast and designs bridges.',
+      'Before leaving, we shared our phone numbers and promised to meet again when he visits next month.',
+    ],
+    englishParagraphs: [
+      'While sheltering from rain in a bookstore, the narrator bumps into Daniel, a classmate from ten years ago.',
+      'They catch up over coffee — Daniel designs bridges near the coast — and exchange numbers to meet again next month.',
+    ],
+  },
+  {
+    id: 'en-b1-train',
+    level: 'B1',
+    title: 'A quiet train ride',
+    titleEn: 'Simple summary: Scenic journey',
+    summary: 'Discovering that the slow ride through the mountains matters most.',
+    paragraphs: [
+      'Last autumn, I bought a ticket for a morning train ride through the mountains to a historic town.',
+      'Soon after leaving the station, the view changed completely: tall buildings faded behind us and gave way to green forests and soft fog.',
+      'I had packed a thick book to read, yet I put it aside to watch the old bridges and take photos from my window seat.',
+      'When the train finally slowed down, I realized the best part of the journey was not just reaching the town, but enjoying every calm minute along the way.',
+    ],
+    englishParagraphs: [
+      'On an autumn mountain train trip, the narrator leaves city buildings behind for forests, fog, and old bridges.',
+      'Instead of reading the book packed for the ride, they enjoy the window view and realize the journey itself is the real gift.',
+    ],
+  },
+];

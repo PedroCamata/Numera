@@ -18,9 +18,19 @@ export function RecordsHub({
   onPlayGame,
   onStudyLanguage,
 }: RecordsHubProps) {
+  const sortedGames = [...games].sort((a, b) =>
+    a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })
+  );
+  const sortedLanguages = [...languages].sort((a, b) =>
+    a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })
+  );
   const allTabs = [
-    ...games.map((g) => ({ kind: 'game' as const, id: g.id, label: g.name })),
-    ...languages.map((l) => ({
+    ...sortedGames.map((g) => ({
+      kind: 'game' as const,
+      id: g.id,
+      label: g.name,
+    })),
+    ...sortedLanguages.map((l) => ({
       kind: 'language' as const,
       id: l.id,
       label: l.name,

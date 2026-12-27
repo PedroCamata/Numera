@@ -7,6 +7,10 @@ interface GamesHubProps {
 }
 
 export function GamesHub({ games, onSelectGame }: GamesHubProps) {
+  const sortedGames = [...games].sort((a, b) =>
+    a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })
+  );
+
   return (
     <section className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
       <div className="mb-10 max-w-xl">
@@ -20,7 +24,7 @@ export function GamesHub({ games, onSelectGame }: GamesHubProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        {games.map((game) => {
+        {sortedGames.map((game) => {
           const summary = game.getSummary();
           const Icon = game.IconComponent;
           return (

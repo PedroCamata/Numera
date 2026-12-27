@@ -6,6 +6,7 @@ import {
   BookText,
   Layers,
   Search,
+  Shuffle,
   Table2,
   Volume2,
   X,
@@ -48,6 +49,16 @@ interface ActiveSessionState {
   title: string;
   queue: VocabWord[];
   packIndex: number | null;
+  isAllWords?: boolean;
+}
+
+function shuffleWords(items: VocabWord[]): VocabWord[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
 
 const POS_LABELS: Array<{ value: 'all' | PartOfSpeech; label: string }> = [
@@ -271,6 +282,16 @@ export function LanguageTrainer({
     [packs, store.cards]
   );
 
+  const startAllWords = useCallback(() => {
+    if (!words || words.length === 0) return;
+    setActiveSession({
+      title: `All Words (${words.length.toLocaleString()})`,
+      queue: shuffleWords(words),
+      packIndex: null,
+      isAllWords: true,
+    });
+  }, [words]);
+
   const startDueReview = useCallback(() => {
     if (!words) return;
     const now = Date.now();
@@ -362,7 +383,9 @@ export function LanguageTrainer({
           if (nextPackIdx !== null) startPack(nextPackIdx);
         }}
         onRestartSession={() => {
-          if (activeSession.packIndex !== null) {
+          if (activeSession.isAllWords) {
+            startAllWords();
+          } else if (activeSession.packIndex !== null) {
             const p = packs[activeSession.packIndex];
             setActiveSession({
               ...activeSession,
@@ -564,7 +587,67 @@ export function LanguageTrainer({
 
       {/* Packs Grid */}
       {activeTab === 'packs' && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-4">
+          {/* Combined All-Words Knowledge Check Pack */}
+          <button
+            type="button"
+            onClick={startAllWords}
+            className="panel-elevation group flex w-full flex-col justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--accent)]/60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:flex-row sm:items-center sm:p-6"
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-muted)] tabular-nums">
+                <Shuffle className="h-3.5 w-3.5 text-[var(--accent)]" strokeWidth={2} />
+                <span>All packs combined · 1–{words.length.toLocaleString()}</span>
+              </div>
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <h2 className="text-lg font-bold tracking-tight text-[var(--ink)]">
+                  All Words
+                </h2>
+                <span className="text-xs text-[var(--ink-muted)]">
+                  {words.length.toLocaleString()} {language.name} words shuffled
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-[var(--ink-secondary)]">
+                Test your knowledge across all {packs.length} packs in a single randomized flashcard session.
+              </p>
+
+              <div className="mt-3.5 h-1.5 w-full max-w-md overflow-hidden rounded-full bg-[var(--surface-muted)]">
+                <div
+                  className="h-full bg-[var(--match)] transition-[width] duration-300"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.round(
+                        ((overallStats.masteredCount +
+                          overallStats.learningCount * 0.4) /
+                          Math.max(1, overallStats.total)) *
+                          100
+                      )
+                    )}%`,
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-3.5 sm:flex-col sm:items-end sm:justify-center sm:border-t-0 sm:pt-0">
+              <div className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
+                <span>
+                  {overallStats.masteredCount}/{overallStats.total}
+                </span>
+                {overallStats.dueCount > 0 && (
+                  <span className="ml-2 font-semibold text-[var(--accent)]">
+                    {overallStats.dueCount} due
+                  </span>
+                )}
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-colors group-hover:bg-[var(--accent-hover)] whitespace-nowrap">
+                <span>Quiz all {words.length.toLocaleString()}</span>
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+              </span>
+            </div>
+          </button>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {packs.map((pack) => {
             const pStats = computeDeckStats(pack.words, store);
             const pct = Math.round(
@@ -620,6 +703,7 @@ export function LanguageTrainer({
               </button>
             );
           })}
+          </div>
         </div>
       )}
 
@@ -637,7 +721,11 @@ export function LanguageTrainer({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={`Search ${language.name}, pronunciation, English, or #rank…`}
+                placeholder={
+                  language.id === 'english'
+                    ? 'Search English, pronunciation, meaning, or #rank…'
+                    : `Search ${language.name}, pronunciation, English, or #rank…`
+                }
                 className="h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] pl-10 pr-9 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20"
               />
               {searchQuery && (
@@ -703,7 +791,9 @@ export function LanguageTrainer({
                     <th className="px-4 py-3 font-medium w-16">Rank</th>
                     <th className="px-4 py-3 font-medium">{language.name}</th>
                     <th className="px-4 py-3 font-medium">Pronunciation</th>
-                    <th className="px-4 py-3 font-medium">English</th>
+                    <th className="px-4 py-3 font-medium">
+                      {language.id === 'english' ? 'Meaning' : 'English'}
+                    </th>
                     <th className="px-4 py-3 font-medium">Status</th>
                     <th className="px-4 py-3 font-medium text-right w-20">
                       <span className="sr-only">Audio</span>

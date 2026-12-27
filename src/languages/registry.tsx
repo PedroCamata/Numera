@@ -11,25 +11,25 @@ import type { LanguageDefinition } from './types';
  */
 export const LANGUAGES: LanguageDefinition[] = [
   {
-    id: 'russian',
-    route: 'russian',
-    name: 'Russian',
-    nativeName: 'Русский',
-    shortCode: 'RU',
-    scriptGlyph: 'Я',
-    speechLang: 'ru-RU',
+    id: 'english',
+    route: 'english',
+    name: 'English',
+    nativeName: 'English',
+    shortCode: 'EN',
+    scriptGlyph: 'A',
+    speechLang: 'en-US',
     description:
-      'Build everyday fluency with the 1,000 most used Russian words, Latin pronunciation guides, spoken audio, and spaced repetition.',
+      'Build everyday fluency with the 1,000 most used English words, stress pronunciation guides, plain-English meanings, grammar tables, A0–B1 reading stories, and spoken audio.',
     wordCount: 1000,
     packSize: 50,
-    storageKey: 'numera_lang_ru_srs_v1',
-    readingStorageKey: 'numera_lang_ru_reading_v1',
+    storageKey: 'numera_lang_en_srs_v1',
+    readingStorageKey: 'numera_lang_en_reading_v1',
     loadWords: () =>
-      import('./data/russian/words').then((m) => m.RUSSIAN_WORDS),
+      import('./data/english/words').then((m) => m.ENGLISH_WORDS),
     loadGrammar: () =>
-      import('./data/russian/grammar').then((m) => m.RUSSIAN_GRAMMAR),
+      import('./data/english/grammar').then((m) => m.ENGLISH_GRAMMAR),
     loadReading: () =>
-      import('./data/russian/reading').then((m) => m.RUSSIAN_READING),
+      import('./data/english/reading').then((m) => m.ENGLISH_READING),
   },
   {
     id: 'italian',
@@ -72,6 +72,27 @@ export const LANGUAGES: LanguageDefinition[] = [
       import('./data/portuguese/grammar').then((m) => m.PORTUGUESE_GRAMMAR),
     loadReading: () =>
       import('./data/portuguese/reading').then((m) => m.PORTUGUESE_READING),
+  },
+  {
+    id: 'russian',
+    route: 'russian',
+    name: 'Russian',
+    nativeName: 'Русский',
+    shortCode: 'RU',
+    scriptGlyph: 'Я',
+    speechLang: 'ru-RU',
+    description:
+      'Build everyday fluency with the 1,000 most used Russian words, Latin pronunciation guides, spoken audio, and spaced repetition.',
+    wordCount: 1000,
+    packSize: 50,
+    storageKey: 'numera_lang_ru_srs_v1',
+    readingStorageKey: 'numera_lang_ru_reading_v1',
+    loadWords: () =>
+      import('./data/russian/words').then((m) => m.RUSSIAN_WORDS),
+    loadGrammar: () =>
+      import('./data/russian/grammar').then((m) => m.RUSSIAN_GRAMMAR),
+    loadReading: () =>
+      import('./data/russian/reading').then((m) => m.RUSSIAN_READING),
   },
 ];
 

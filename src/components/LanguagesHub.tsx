@@ -12,6 +12,10 @@ export function LanguagesHub({
   languages,
   onSelectLanguage,
 }: LanguagesHubProps) {
+  const sortedLanguages = [...languages].sort((a, b) =>
+    a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })
+  );
+
   return (
     <section className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
       <div className="mb-10 max-w-xl">
@@ -25,7 +29,7 @@ export function LanguagesHub({
       </div>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        {languages.map((lang) => {
+        {sortedLanguages.map((lang) => {
           const store = loadLanguageProgress(lang.storageKey);
           const stats = computeDeckStats(lang.wordCount, store);
           const masteredPct = Math.round((stats.masteredCount / stats.total) * 100);

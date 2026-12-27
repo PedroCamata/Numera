@@ -297,7 +297,7 @@ export function FlashcardSession({
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
               }`}
             >
-              {language.shortCode} → EN
+              {language.id === 'english' ? 'EN → DEF' : `${language.shortCode} → EN`}
             </button>
             <button
               type="button"
@@ -311,7 +311,7 @@ export function FlashcardSession({
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
               }`}
             >
-              EN → {language.shortCode}
+              {language.id === 'english' ? 'DEF → EN' : `EN → ${language.shortCode}`}
             </button>
           </div>
 

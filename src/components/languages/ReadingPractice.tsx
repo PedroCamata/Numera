@@ -549,8 +549,9 @@ export function ReadingPractice({
             )}
 
             <p className="mt-4 text-xs text-[var(--ink-muted)]">
-              Tap any {languageName} word for translation, pronunciation, audio,
-              and grammar note.
+              Tap any {languageName} word for{' '}
+              {speechLang.startsWith('en') ? 'meaning' : 'translation'},
+              pronunciation, audio, and grammar note.
             </p>
 
             {/* Story Paragraphs */}
@@ -578,9 +579,13 @@ export function ReadingPractice({
                   strokeWidth={2}
                 />
                 <span>
-                  {showEnglish
-                    ? 'Hide English translation'
-                    : 'Show English translation'}
+                  {speechLang.startsWith('en')
+                    ? showEnglish
+                      ? 'Hide simple summary'
+                      : 'Show simple summary'
+                    : showEnglish
+                      ? 'Hide English translation'
+                      : 'Show English translation'}
                 </span>
               </span>
               <ChevronDown
